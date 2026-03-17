@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Doer — The Duolingo for Fitness. Daily challenges, streaks, and a community that keeps you moving.">
+  <meta name="keywords" content="fitness app, workout tracker, fitness challenges, streaks, fitness accountability">
+  <meta name="author" content="The Doer">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Doer — The Duolingo for Fitness">
+  <meta property="og:description" content="Daily challenges, streaks, and a community that keeps you moving.">
+  <meta property="og:image" content="images/logo.png">
+  <title>The Doer — The Duolingo for Fitness</title>
+  <link rel="icon" type="image/png" href="images/logo_icon.png">
+  <link rel="apple-touch-icon" href="images/logo_icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --gold: #D4A843;
+      --gold-light: #F0C96A;
+      --gold-dim: rgba(212, 168, 67, 0.15);
+      --black: #080808;
+      --dark: #101010;
+      --card: #141414;
+      --border: rgba(255,255,255,0.07);
+      --gray: #555;
+      --gray-mid: #888;
+      --gray-light: #aaa;
+      --white: #ffffff;
+      --streak: #FF6B35;
+      --streak-glow: rgba(255,107,53,0.25);
+      --green-accent: #4ADE80;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Instrument Sans', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 48px;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .nav-logo img { height: 38px; width: auto; }
+
+    .nav-logo span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      color: var(--white);
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 36px;
+    }
+
+    .nav-links a {
+      color: var(--gray-mid);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-cta {
+      background: var(--gold);
+      color: var(--black);
+      padding: 11px 26px;
+      border-radius: 100px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      transition: all 0.25s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .nav-cta:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(212,168,67,0.35);
+    }
+
+    .mobile-menu {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--white);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(212,168,67,0.18) 0%, transparent 70%);
+      top: -100px; right: -100px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,107,53,0.12) 0%, transparent 70%);
+      bottom: 0; left: -80px;
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(74,222,128,0.08) 0%, transparent 70%);
+      top: 40%; left: 40%;
+      animation-delay: -8s;
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33% { transform: translate(30px,-20px) scale(1.05); }
+      66% { transform: translate(-20px,30px) scale(0.95); }
+    }
+
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold-dim);
+      border: 1px solid rgba(212,168,67,0.3);
+      padding: 7px 16px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeUp 0.8s ease forwards;
+    }
+
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 9vw, 120px);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: 2px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+
+    .hero-title .line-gold {
+      color: var(--gold);
+    }
+
+    .hero-title .line-streak {
+      color: var(--streak);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .flame {
+      display: inline-block;
+      animation: flicker 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker {
+      from { transform: rotate(-5deg) scale(0.95); }
+      to { transform: rotate(5deg) scale(1.05); }
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      color: var(--gray-light);
+      line-height: 1.8;
+      max-width: 460px;
+      margin-bottom: 44px;
+      animation: fadeUp 0.8s ease 0.2s both;
+    }
+
+    .hero-sub strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 32px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--black);
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-light);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(212,168,67,0.4);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--gray-light);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255,255,255,0.2);
+      color: var(--white);
+    }
+
+    /* Streak ticker */
+    .streak-ticker {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 48px;
+      animation: fadeUp 0.8s ease 0.4s both;
+    }
+
+    .streak-stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .streak-stat .num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: 1px;
+    }
+
+    .streak-stat .num.fire { color: var(--streak); }
+    .streak-stat .num.gold { color: var(--gold); }
+    .streak-stat .num.green { color: var(--green-accent); }
+
+    .streak-stat .label {
+      font-size: 12px;
+      color: var(--gray-mid);
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    .ticker-div {
+      width: 1px;
+      height: 36px;
+      background: var(--border);
+    }
+
+    /* ─── HERO PHONES ─── */
+    .hero-phones {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 560px;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+
+    .phone {
+      position: absolute;
+      border-radius: 36px;
+      overflow: hidden;
+      border: 6px solid #1e1e1e;
+      background: #000;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    }
+
+    .phone img { width: 100%; display: block; }
+
+    .phone-main {
+      width: 260px;
+      z-index: 3;
+      border-color: #2a2a2a;
+      box-shadow: 0 60px 120px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.05);
+    }
+
+    .phone-left {
+      width: 210px;
+      left: -20px;
+      top: 60px;
+      transform: rotate(-8deg);
+      opacity: 0.75;
+      z-index: 2;
+    }
+
+    .phone-right {
+      width: 210px;
+      right: -20px;
+      top: 60px;
+      transform: rotate(8deg);
+      opacity: 0.75;
+      z-index: 2;
+    }
+
+    /* phone-badge removed — replaced by .float-card system */
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .badge-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .badge-text .t1 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .badge-text .t2 {
+      font-size: 11px;
+      color: var(--gray-mid);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .how {
+      padding: 120px 48px;
+      position: relative;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 5vw, 72px);
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      color: var(--gray-mid);
+      font-size: 17px;
+      max-width: 520px;
+    }
+
+    .how-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .how-header {
+      margin-bottom: 72px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .step-card {
+      background: var(--card);
+      padding: 48px 40px;
+      position: relative;
+      transition: background 0.3s;
+    }
+
+    .step-card:hover { background: #1a1a1a; }
+
+    .step-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 88px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.04);
+      line-height: 1;
+      position: absolute;
+      top: 24px; right: 32px;
+      letter-spacing: 2px;
+    }
+
+    .step-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 24px;
+    }
+
+    .step-icon.orange { background: rgba(255,107,53,0.15); color: var(--streak); }
+    .step-icon.gold { background: var(--gold-dim); color: var(--gold); }
+    .step-icon.green { background: rgba(74,222,128,0.1); color: var(--green-accent); }
+
+    .step-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .step-card p {
+      font-size: 14px;
+      color: var(--gray-mid);
+      line-height: 1.7;
+    }
+
+    /* ─── FEATURES ─── */
+    .features {
+      padding: 120px 48px;
+      background: var(--dark);
+    }
+
+    .features-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .features-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 64px;
+      gap: 40px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    /* Big card spans 2 cols */
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top left, rgba(212,168,67,0.06) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feat-card:hover::before { opacity: 1; }
+
+    .feat-card:hover {
+      border-color: rgba(212,168,67,0.2);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .feat-card.wide {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .feat-card.tall {
+      grid-row: span 2;
+    }
+
+    .feat-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .feat-icon.f1 { background: rgba(255,107,53,0.15); color: var(--streak); }
+    .feat-icon.f2 { background: var(--gold-dim); color: var(--gold); }
+    .feat-icon.f3 { background: rgba(74,222,128,0.1); color: var(--green-accent); }
+    .feat-icon.f4 { background: rgba(139,92,246,0.12); color: #a78bfa; }
+    .feat-icon.f5 { background: rgba(56,189,248,0.1); color: #38bdf8; }
+
+    .feat-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      line-height: 1.1;
+    }
+
+    .feat-card p {
+      font-size: 14px;
+      color: var(--gray-mid);
+      line-height: 1.7;
+    }
+
+    /* Streak visual inside wide card */
+    .streak-visual {
+      background: var(--dark);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .streak-days {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-dot {
+      flex: 1;
+      height: 8px;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .day-dot.done { background: var(--gold); }
+    .day-dot.today { background: var(--streak); animation: todayPulse 1.5s ease infinite; }
+
+    @keyframes todayPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .streak-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 40px;
+      font-weight: 400;
+      color: var(--streak);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 1px;
+    }
+
+    .streak-sub { font-size: 13px; color: var(--gray-mid); margin-top: 4px; }
+
+    /* Leaderboard mini */
+    .mini-board {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .board-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--dark);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .board-row.top {
+      border-color: rgba(212,168,67,0.25);
+      background: rgba(212,168,67,0.05);
+    }
+
+    .board-rank {
+      font-family: 'Bebas Neue', sans-serif;
+      font-weight: 400;
+      font-size: 18px;
+      width: 20px;
+      color: var(--gray-mid);
+      letter-spacing: 1px;
+    }
+
+    .board-rank.gold-rank { color: var(--gold); }
+
+    .board-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .board-name { flex: 1; font-weight: 500; }
+
+    .board-pts {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 12px;
+    }
+
+    /* ─── SHOWCASE ─── */
+    .showcase {
+      padding: 120px 48px;
+    }
+
+    .showcase-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .showcase-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: center;
+      margin-bottom: 120px;
+    }
+
+    .showcase-block:last-child { margin-bottom: 0; }
+
+    .showcase-block.flip { direction: rtl; }
+    .showcase-block.flip > * { direction: ltr; }
+
+    .showcase-text .section-label { margin-bottom: 16px; }
+
+    .showcase-text h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 5vw, 68px);
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+
+    .showcase-text p {
+      font-size: 16px;
+      color: var(--gray-light);
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--gray-light);
+    }
+
+    .check-list li::before {
+      content: '';
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: rgba(74,222,128,0.12);
+      border: 1px solid rgba(74,222,128,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-5' stroke='%234ade80' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      flex-shrink: 0;
+    }
+
+    .showcase-phone-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: visible;
+    }
+
+    /* Section wrappers — overflow visible for float cards */
+    .how { overflow: visible; }
+    .features { overflow: visible; }
+
+    .sc-phone {
+      width: 280px;
+      border-radius: 40px;
+      overflow: hidden;
+      border: 7px solid #1e1e1e;
+      background: #000;
+      box-shadow: 0 60px 120px rgba(0,0,0,0.6);
+      position: relative;
+      z-index: 2;
+    }
+
+    .sc-phone img { width: 100%; display: block; }
+
+    .sc-glow {
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 1;
+    }
+
+    .glow-gold { background: rgba(212,168,67,0.15); }
+    .glow-streak { background: rgba(255,107,53,0.12); }
+    .glow-green { background: rgba(74,222,128,0.1); }
+
+    /* ─── DOWNLOAD CTA ─── */
+    .download {
+      padding: 120px 48px;
+      background: var(--dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .download-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .download-orb {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,168,67,0.1) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      filter: blur(60px);
+      pointer-events: none;
+    }
+
+    .download-tag {
+      display: inline-block;
+      background: var(--gold-dim);
+      border: 1px solid rgba(212,168,67,0.25);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+
+    .download h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(60px, 8vw, 100px);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+
+    .download h2 .accent { color: var(--gold); }
+
+    .download-sub {
+      font-size: 17px;
+      color: var(--gray-mid);
+      margin-bottom: 52px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .store-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 72px;
+    }
+
+    .store-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--white);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .store-btn:hover:not(.disabled) {
+      border-color: rgba(212,168,67,0.35);
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .store-btn.disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .store-btn i { font-size: 28px; }
+
+    .store-btn .st { text-align: left; }
+    .store-btn .st span {
+      display: block;
+      font-size: 11px;
+      color: var(--gray-mid);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .store-btn .st strong { font-size: 17px; font-weight: 700; }
+
+    .store-btn.waitlist {
+      background: linear-gradient(135deg, rgba(212,168,67,0.18), rgba(240,201,106,0.12));
+      border-color: rgba(212,168,67,0.4);
+    }
+
+    .store-btn.waitlist i { color: var(--gold); }
+
+    .phones-row {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .dl-phone {
+      width: 180px;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 5px solid #1e1e1e;
+      background: #000;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+      transition: transform 0.4s ease;
+    }
+
+    .dl-phone:hover { transform: translateY(-12px); }
+    .dl-phone img { width: 100%; display: block; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 60px 48px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .footer-logo img { height: 32px; }
+
+    .footer-logo span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 3px;
+      color: var(--white);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--gray-mid);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--white); }
+
+    .footer-social {
+      display: flex;
+      gap: 12px;
+    }
+
+    .footer-social a {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gray-mid);
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .footer-social a:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--gray);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ─── MODAL ─── */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-box {
+      background: #141414;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 48px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+      animation: modalIn 0.3s ease both;
+      position: relative;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.92) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 20px; right: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gray-mid);
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .modal-close-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.2); }
+
+    .modal-emoji { font-size: 48px; margin-bottom: 20px; display: block; }
+
+    .modal-box h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .modal-box .modal-desc {
+      color: var(--gray-mid);
+      font-size: 15px;
+      margin-bottom: 32px;
+      line-height: 1.7;
+    }
+
+    .waitlist-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .waitlist-form input[type="email"] {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #1a1a1a;
+      color: var(--white);
+      font-size: 15px;
+      font-family: 'Instrument Sans', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .waitlist-form input[type="email"]:focus {
+      outline: none;
+      border-color: rgba(212,168,67,0.6);
+      box-shadow: 0 0 0 3px rgba(212,168,67,0.12);
+    }
+
+    .platform-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .platform-row input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .platform-row label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #1a1a1a;
+      color: var(--gray-light);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .platform-row label:hover { border-color: rgba(212,168,67,0.4); color: var(--white); }
+
+    .platform-row input[type="radio"]:checked + label {
+      background: var(--gold-dim);
+      border-color: rgba(212,168,67,0.5);
+      color: var(--gold-light);
+    }
+
+    .form-submit {
+      width: 100%;
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      font-family: 'Instrument Sans', sans-serif;
+      transition: all 0.25s;
+    }
+
+    .form-submit:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(212,168,67,0.3);
+    }
+
+    .form-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .form-error {
+      color: #ff6b6b;
+      font-size: 12px;
+      display: none;
+    }
+
+    .success-state { text-align: center; padding: 20px 0; }
+    .success-state .s-icon { font-size: 48px; display: block; margin-bottom: 16px; }
+    .success-state h4 { font-family: 'Bebas Neue', sans-serif; font-size: 28px; font-weight: 400; letter-spacing: 2px; margin-bottom: 8px; }
+    .success-state p { color: var(--gray-mid); font-size: 14px; }
+
+    /* ─── FLOATING CARDS GLOBAL ─── */
+    .float-card {
+      position: absolute;
+      background: rgba(16,16,16,0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.07);
+      z-index: 10;
+      animation: float 4s ease-in-out infinite;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .float-card.fc-orange { border-color: rgba(255,107,53,0.35); }
+    .float-card.fc-gold   { border-color: rgba(212,168,67,0.35); }
+    .float-card.fc-green  { border-color: rgba(74,222,128,0.3); }
+    .float-card.fc-purple { border-color: rgba(167,139,250,0.3); }
+    .float-card .fc-icon  { font-size: 22px; line-height: 1; flex-shrink: 0; }
+    .float-card .fc-body  { display: flex; flex-direction: column; gap: 2px; }
+    .float-card .fc-title { font-size: 13px; font-weight: 700; color: var(--white); line-height: 1.2; }
+    .float-card .fc-sub   { font-size: 11px; color: var(--gray-mid); line-height: 1.2; }
+    .fc-bar-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 80px; }
+    .fc-bar { height: 4px; border-radius: 100px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .fc-bar-fill { height: 100%; border-radius: 100px; }
+    .fc-bar-fill.orange { background: var(--streak); }
+    .fc-bar-fill.gold   { background: var(--gold); }
+    .fc-bar-fill.green  { background: var(--green-accent); }
+    .float-card:nth-child(odd)  { animation-delay: 0s; }
+    .float-card:nth-child(even) { animation-delay: -2s; }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.45s; }
+
+    @media (max-width: 768px) {
+      .float-card { display: none; }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 60px; text-align: center; }
+      .hero-sub { margin: 0 auto 44px; }
+      .hero-actions { justify-content: center; }
+      .streak-ticker { justify-content: center; }
+      .feat-card.wide { grid-column: span 1; grid-template-columns: 1fr; }
+      .feat-card.tall { grid-row: span 1; }
+      .showcase-block { grid-template-columns: 1fr; gap: 60px; }
+      .showcase-block.flip { direction: ltr; }
+      .showcase-text { text-align: center; }
+      .check-list { display: inline-flex; text-align: left; }
+      .features-header { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links, .nav-cta { display: none; }
+      .mobile-menu { display: block; }
+      .nav-links {
+        position: absolute;
+        top: 72px; left: 16px; right: 16px;
+        flex-direction: column; gap: 0;
+        background: rgba(16,16,16,0.98);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li a { display: block; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+      .nav-links li:last-child a { border-bottom: none; }
+      .hero { padding: 110px 20px 60px; }
+      .how, .features, .showcase, .download { padding: 80px 20px; }
+      footer { padding: 48px 20px; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .phones-row { gap: 12px; }
+      .dl-phone { width: 130px; }
+      .hero-phones { height: 380px; }
+      .phone-main { width: 200px; }
+      .phone-left, .phone-right { width: 160px; }
+      .footer-top { flex-direction: column; align-items: flex-start; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── NAV ─── -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <img src="images/logo_icon.png" alt="The Doer">
+      <span>THE DOER</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#download">Download</a></li>
+    </ul>
+    <button class="nav-cta" onclick="openModal()">Join Waitlist</button>
+    <button class="mobile-menu" onclick="toggleNav()" aria-label="Menu">
+      <i class="fas fa-bars"></i>
+    </button>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="hero">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          The Duolingo for Fitness
+        </div>
+        <h1 class="hero-title">
+          Build the<br>
+          <span class="line-gold">habit.</span><br>
+          Keep the<br>
+          <span class="line-streak"><span class="flame">🔥</span> streak.</span>
+        </h1>
+        <p class="hero-sub">
+          Daily challenges, friend leaderboards, and a community that won't let you quit.
+          <strong>Show up every day</strong> — your streak depends on it.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="openModal()">
+            <i class="fas fa-bell"></i>
+            Join iOS Waitlist
+          </button>
+          <a class="btn btn-ghost" href="#how">
+            See How It Works
+          </a>
+        </div>
+        <div class="streak-ticker">
+          <div class="streak-stat">
+            <span class="num fire">🔥 21</span>
+            <span class="label">Day Streak</span>
+          </div>
+          <div class="ticker-div"></div>
+          <div class="streak-stat">
+            <span class="num gold">4.8K</span>
+            <span class="label">Active Doers</span>
+          </div>
+          <div class="ticker-div"></div>
+          <div class="streak-stat">
+            <span class="num green">98%</span>
+            <span class="label">Keep Their Streak</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-phones">
+        <div class="phone phone-left">
+          <img src="images/Screenshot_20260206-124707_De Doer.png" alt="The Doer App">
+        </div>
+        <div class="phone phone-main">
+          <img src="images/Screenshot_20260206-124650_De Doer.png" alt="The Doer App">
+        </div>
+        <div class="phone phone-right">
+          <img src="images/Screenshot_20260206-124849_De Doer.png" alt="The Doer App">
+        </div>
+
+        <!-- Float: streak -->
+        <div class="float-card fc-orange" style="top:28px; right:-8px;">
+          <span class="fc-icon">🔥</span>
+          <div class="fc-body">
+            <span class="fc-title">21-day streak!</span>
+            <span class="fc-sub">Don't break it now</span>
+          </div>
+        </div>
+        <!-- Float: Kemi steps -->
+        <div class="float-card fc-green" style="bottom:110px; left:-28px; animation-delay:-2s;">
+          <span class="fc-icon">👟</span>
+          <div class="fc-body">
+            <span class="fc-title">Kemi — #2</span>
+            <span class="fc-sub">12,480 steps today</span>
+          </div>
+        </div>
+        <!-- Float: challenge done -->
+        <div class="float-card fc-gold" style="bottom:16px; right:8px; animation-delay:-3.5s;">
+          <span class="fc-icon">🏆</span>
+          <div class="fc-body">
+            <span class="fc-title">Challenge Complete!</span>
+            <span class="fc-sub">+250 steps bonus</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── HOW IT WORKS ─── -->
+  <section class="how" id="how">
+    <div class="how-inner">
+      <div class="how-header reveal">
+        <div class="section-label">How It Works</div>
+        <h2 class="section-title">Three steps.<br>One habit.</h2>
+        <p class="section-sub">No complicated onboarding. Just show up, move your body, and watch the streak grow.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card reveal">
+          <span class="step-num">01</span>
+          <div class="step-icon orange"><i class="fas fa-bolt"></i></div>
+          <h3>Pick Your Daily Challenge</h3>
+          <p>Every day brings a new challenge — a run, a walk, a workout. Low barrier, high reward. Even 10 minutes counts.</p>
+        </div>
+        <div class="step-card reveal reveal-delay-2">
+          <span class="step-num">02</span>
+          <div class="step-icon gold"><i class="fas fa-fire"></i></div>
+          <h3>Complete It & Build Your Streak</h3>
+          <p>Hit your goal and your streak grows. Miss a day and it resets. The pressure to show up is the whole point.</p>
+        </div>
+        <div class="step-card reveal reveal-delay-3">
+          <span class="step-num">03</span>
+          <div class="step-icon green"><i class="fas fa-users"></i></div>
+          <h3>Compete With Friends</h3>
+          <p>See where you rank on the leaderboard. Cheer each other on. Let the group keep you accountable when willpower fades.</p>
+        </div>
+      </div>
+
+      <!-- Float: new user joined -->
+      <div class="float-card fc-green reveal" style="top:60px; right:40px; animation-delay:-1s;">
+        <span class="fc-icon">🙌</span>
+        <div class="fc-body">
+          <span class="fc-title">Emeka just joined!</span>
+          <span class="fc-sub">Day 1 streak started</span>
+        </div>
+      </div>
+      <!-- Float: steps milestone -->
+      <div class="float-card fc-gold" style="bottom:80px; left:30px; animation-delay:-2.5s;">
+        <span class="fc-icon">⚡</span>
+        <div class="fc-body">
+          <span class="fc-title">10,000 steps!</span>
+          <span class="fc-sub">Goal crushed today</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FEATURES ─── -->
+  <section class="features" id="features">
+    <div class="features-inner">
+      <div class="features-header reveal">
+        <div>
+          <div class="section-label">Features</div>
+          <h2 class="section-title">Built to keep you moving.</h2>
+        </div>
+        <p class="section-sub" style="max-width:360px;">Every feature is designed around one goal — helping you show up tomorrow.</p>
+      </div>
+
+      <div class="feature-grid">
+        <!-- Wide card: Streaks -->
+        <div class="feat-card wide">
+          <div>
+            <div class="feat-icon f1"><i class="fas fa-fire"></i></div>
+            <h3>Daily Streaks That Hit Different</h3>
+            <p>The Duolingo effect — applied to fitness. Your streak is your reputation. Build it for 21 days and movement becomes automatic.</p>
+          </div>
+          <div class="streak-visual">
+            <div class="streak-days">
+              <div class="day-dot done"></div>
+              <div class="day-dot done"></div>
+              <div class="day-dot done"></div>
+              <div class="day-dot done"></div>
+              <div class="day-dot done"></div>
+              <div class="day-dot done"></div>
+              <div class="day-dot today"></div>
+            </div>
+            <div class="streak-label">🔥 21 <span style="font-size:16px;color:#888;font-weight:400;">days</span></div>
+            <div class="streak-sub">Don't break the chain.</div>
+          </div>
+        </div>
+
+        <!-- Friend Leaderboards -->
+        <div class="feat-card tall">
+          <div class="feat-icon f2"><i class="fas fa-trophy"></i></div>
+          <h3>Friend Leaderboards</h3>
+          <p style="margin-bottom:20px;">Seeing your friend at #1 is more motivating than any alarm. Compete weekly, win bragging rights.</p>
+          <div class="mini-board">
+            <div class="board-row top">
+              <span class="board-rank gold-rank">1</span>
+              <div class="board-avatar" style="background:rgba(212,168,67,0.15);color:var(--gold);">T</div>
+              <span class="board-name">Tunde</span>
+              <span class="board-pts">18,240 steps</span>
+            </div>
+            <div class="board-row">
+              <span class="board-rank">2</span>
+              <div class="board-avatar" style="background:rgba(74,222,128,0.1);color:var(--green-accent);">K</div>
+              <span class="board-name">Kemi</span>
+              <span class="board-pts">12,480 steps</span>
+            </div>
+            <div class="board-row">
+              <span class="board-rank">3</span>
+              <div class="board-avatar" style="background:rgba(255,107,53,0.12);color:var(--streak);">Y</div>
+              <span class="board-name">You</span>
+              <span class="board-pts">10,920 steps</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brand Challenges -->
+        <div class="feat-card">
+          <div class="feat-icon f2"><i class="fas fa-star"></i></div>
+          <h3>Brand Challenges & Rewards</h3>
+          <p>Complete sponsored challenges and unlock real rewards from brands you love. Fitness that pays back.</p>
+        </div>
+
+        <!-- GPS Tracking -->
+        <div class="feat-card">
+          <div class="feat-icon f5"><i class="fas fa-route"></i></div>
+          <h3>GPS Activity Tracking</h3>
+          <p>Runs, walks, workouts — all tracked with precision. Every move feeds your streak and your stats.</p>
+        </div>
+
+        <!-- Low Friction -->
+        <div class="feat-card">
+          <div class="feat-icon f3"><i class="fas fa-check-circle"></i></div>
+          <h3>Low Bar, High Impact</h3>
+          <p>Even 10 minutes counts. We built Doer around consistency, not perfection. Anyone can start today.</p>
+        </div>
+      </div>
+
+      <!-- Float: weekly winner -->
+      <div class="float-card fc-gold" style="top:30px; right:20px; animation-delay:-0.5s;">
+        <span class="fc-icon">👑</span>
+        <div class="fc-body">
+          <span class="fc-title">Tunde wins this week</span>
+          <span class="fc-sub">18,240 steps · #1</span>
+        </div>
+      </div>
+      <!-- Float: streak warning -->
+      <div class="float-card fc-orange" style="bottom:40px; left:20px; animation-delay:-3s;">
+        <span class="fc-icon">⏰</span>
+        <div class="fc-body">
+          <span class="fc-title">4 hrs left today</span>
+          <span class="fc-sub">Move to keep your streak</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SHOWCASE ─── -->
+  <section class="showcase">
+    <div class="showcase-inner">
+
+      <div class="showcase-block">
+        <div class="showcase-text">
+          <div class="section-label">Streaks</div>
+          <h2>The chain you<br>never want to break.</h2>
+          <p>Duolingo cracked the code on language learning with streaks. We applied the same psychology to fitness. A missed day isn't just a missed workout — it's starting over.</p>
+          <ul class="check-list">
+            <li>Daily minimum activity keeps the streak alive</li>
+            <li>Visual chain that grows every day you show up</li>
+            <li>Push notifications that feel like a friend, not a bot</li>
+            <li>Streak recovery when life gets in the way</li>
+          </ul>
+        </div>
+        <div class="showcase-phone-wrap">
+          <div class="sc-glow glow-streak"></div>
+          <div class="sc-phone">
+            <img src="images/Screenshot_20260206-124650_De Doer.png" alt="Streaks">
+          </div>
+          <div class="float-card fc-orange" style="top:-20px; right:-30px; animation-delay:-1s;">
+            <span class="fc-icon">🔥</span>
+            <div class="fc-body">
+              <span class="fc-title">Streak saved!</span>
+              <span class="fc-sub">You moved in time</span>
+            </div>
+          </div>
+          <div class="float-card fc-green" style="bottom:40px; left:-40px; animation-delay:-2.5s;">
+            <span class="fc-icon">📈</span>
+            <div class="fc-body">
+              <span class="fc-title">7-day average</span>
+              <span class="fc-sub">9,340 steps/day</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-block flip">
+        <div class="showcase-text">
+          <div class="section-label">Community</div>
+          <h2>Your people keep<br>you honest.</h2>
+          <p>It's easy to ghost your own goals. It's harder to ghost your friends watching from the leaderboard. Group challenges, shared milestones, and real accountability.</p>
+          <ul class="check-list">
+            <li>Friend challenges with live standings</li>
+            <li>Group fitness challenges anyone can join</li>
+            <li>Celebrate wins together</li>
+            <li>Friendly nudges when someone falls behind</li>
+          </ul>
+        </div>
+        <div class="showcase-phone-wrap">
+          <div class="sc-glow glow-gold"></div>
+          <div class="sc-phone">
+            <img src="images/Screenshot_20260206-124707_De Doer.png" alt="Community">
+          </div>
+          <div class="float-card fc-purple" style="top:-10px; left:-40px; animation-delay:-0.5s;">
+            <span class="fc-icon">👥</span>
+            <div class="fc-body">
+              <span class="fc-title">3 friends active now</span>
+              <span class="fc-sub">Don't get left behind</span>
+            </div>
+          </div>
+          <div class="float-card fc-gold" style="bottom:50px; right:-30px; animation-delay:-3s;">
+            <span class="fc-icon">🎉</span>
+            <div class="fc-body">
+              <span class="fc-title">Ada hit 30 days!</span>
+              <span class="fc-sub">Send her a congrats</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-block">
+        <div class="showcase-text">
+          <div class="section-label">Tracking</div>
+          <h2>Every move.<br>Measured.</h2>
+          <p>Whether you're running a 5K or taking a 15-minute walk, the Doer tracks it. Accurate GPS, pace, distance, and activity history that builds over time.</p>
+          <ul class="check-list">
+            <li>Accurate GPS route mapping</li>
+            <li>Pace, distance, and duration stats</li>
+            <li>Full activity history and trends</li>
+            <li>Share achievements with your crew</li>
+          </ul>
+        </div>
+        <div class="showcase-phone-wrap">
+          <div class="sc-glow glow-green"></div>
+          <div class="sc-phone">
+            <img src="images/Screenshot_20260206-124818_De Doer.png" alt="Tracking">
+          </div>
+          <div class="float-card fc-green" style="top:-10px; right:-35px; animation-delay:-1.5s;">
+            <span class="fc-icon">🏃</span>
+            <div class="fc-body">
+              <span class="fc-title">5.2km run logged</span>
+              <span class="fc-sub">Personal best!</span>
+            </div>
+          </div>
+          <div class="float-card fc-orange" style="bottom:60px; left:-35px; animation-delay:-2s;">
+            <span class="fc-icon">⚡</span>
+            <div class="fc-body">
+              <span class="fc-title">14,320 steps</span>
+              <span class="fc-sub">Goal reached · 6:42pm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── DOWNLOAD ─── -->
+  <section class="download" id="download">
+    <div class="download-orb"></div>
+    <div class="download-inner">
+      <div class="download-tag">Available Now</div>
+      <h2>Start your streak<br><span class="accent">today.</span></h2>
+      <p class="download-sub">Android is live. iOS is coming. Join the waitlist and be first in line when we drop on Apple.</p>
+
+      <div class="store-row">
+        <button class="store-btn disabled" type="button" title="Coming soon">
+          <i class="fab fa-google-play"></i>
+          <div class="st">
+            <span>Coming Soon</span>
+            <strong>Google Play</strong>
+          </div>
+        </button>
+        <button class="store-btn disabled" type="button" title="Coming soon">
+          <i class="fab fa-apple"></i>
+          <div class="st">
+            <span>Coming Soon</span>
+            <strong>App Store</strong>
+          </div>
+        </button>
+        <button class="store-btn waitlist" type="button" onclick="openModal()">
+          <i class="fas fa-bell"></i>
+          <div class="st">
+            <span>Early Access</span>
+            <strong>Join Waitlist</strong>
+          </div>
+        </button>
+      </div>
+
+      <!-- Float: ios waitlist -->
+      <div class="float-card fc-gold" style="top:40px; right:80px; animation-delay:-1s;">
+        <span class="fc-icon">📱</span>
+        <div class="fc-body">
+          <span class="fc-title">iOS dropping soon</span>
+          <span class="fc-sub">Be first in line</span>
+        </div>
+      </div>
+      <!-- Float: community size -->
+      <div class="float-card fc-green" style="bottom:180px; left:60px; animation-delay:-3s;">
+        <span class="fc-icon">🌍</span>
+        <div class="fc-body">
+          <span class="fc-title">4,800+ Doers</span>
+          <span class="fc-sub">and counting</span>
+        </div>
+      </div>
+
+      <div class="phones-row">
+        <div class="dl-phone"><img src="images/Screenshot_20260206-124650_De Doer.png" alt="The Doer"></div>
+        <div class="dl-phone"><img src="images/Screenshot_20260206-124707_De Doer.png" alt="The Doer"></div>
+        <div class="dl-phone"><img src="images/Screenshot_20260206-124849_De Doer.png" alt="The Doer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <a class="footer-logo" href="#">
+          <img src="images/logo_icon.png" alt="The Doer">
+          <span>THE DOER</span>
+        </a>
+        <div class="footer-links">
+          <a href="#how">How It Works</a>
+          <a href="#features">Features</a>
+          <a href="#download">Download</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="delete-account.html">Delete Account</a>
+          <a href="mailto:hello@thedoer.app">Contact</a>
+        </div>
+        <div class="footer-social">
+          <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+          <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" title="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 The Doer. All rights reserved.</p>
+        <p>Built for the ones who show up.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── MODAL ─── -->
+  <div class="modal" id="waitlistModal">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      <span class="modal-emoji">🔥</span>
+      <h3>Get Early Access</h3>
+      <p class="modal-desc">iOS is coming soon. Drop your email and we'll notify you the moment it's live.</p>
+      <div id="formWrap">
+        <div class="waitlist-form">
+          <input type="email" id="emailInput" placeholder="Enter your email address">
+          <div class="form-error" id="emailErr">Please enter a valid email.</div>
+          <div class="platform-row">
+            <input type="radio" id="platApple" name="platform" value="apple">
+            <label for="platApple"><i class="fab fa-apple"></i> Apple</label>
+            <input type="radio" id="platAndroid" name="platform" value="android">
+            <label for="platAndroid"><i class="fab fa-android"></i> Android</label>
+          </div>
+          <div class="form-error" id="platErr">Please select a platform.</div>
+          <button class="form-submit" id="submitBtn" onclick="submitWaitlist()">Notify Me →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+  <script>
+    const FORMSPREE = 'https://formspree.io/f/meelapkw';
+
+    function openModal() {
+      document.getElementById('waitlistModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('waitlistModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function toggleNav() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    document.getElementById('waitlistModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    document.querySelectorAll('#navLinks a').forEach(a => {
+      a.addEventListener('click', () => {
+        document.getElementById('navLinks').classList.remove('open');
+      });
+    });
+
+    async function submitWaitlist() {
+      const email = document.getElementById('emailInput').value.trim();
+      const emailErr = document.getElementById('emailErr');
+      const platErr = document.getElementById('platErr');
+      const platform = document.querySelector('input[name="platform"]:checked');
+      const btn = document.getElementById('submitBtn');
+
+      let valid = true;
+
+      if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+        emailErr.style.display = 'block'; valid = false;
+      } else { emailErr.style.display = 'none'; }
+
+      if (!platform) {
+        platErr.style.display = 'block'; valid = false;
+      } else { platErr.style.display = 'none'; }
+
+      if (!valid) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch(FORMSPREE, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ email, platform: platform.value, source: 'doer-website-waitlist' })
+        });
+
+        if (!res.ok) throw new Error('Failed');
+
+        document.getElementById('formWrap').innerHTML = `
+          <div class="success-state">
+            <span class="s-icon">✅</span>
+            <h4>You're on the list!</h4>
+            <p>We'll hit you up the moment iOS drops. Keep your streak going until then.</p>
+          </div>`;
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'Notify Me →';
+        alert('Something went wrong. Please try again.');
+      }
+    }
+    // ─── SCROLL REVEAL ───
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
